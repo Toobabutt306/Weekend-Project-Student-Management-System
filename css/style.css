@@ -1,0 +1,363 @@
+/* ===== The Ledger — custom styles ===== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(156,122,49,0.035) 40px);
+}
+
+.dark body {
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(201,164,76,0.045) 40px);
+}
+
+/* ---------- Sidebar nav ---------- */
+.nav-btn {
+  color: rgba(248, 244, 233, 0.55);
+}
+.nav-btn:hover {
+  background: rgba(255,255,255,0.06);
+  color: #F8F4E9;
+}
+.nav-btn.active-nav {
+  background: rgba(201,164,76,0.14);
+  color: #EFE7D2;
+  box-shadow: inset 2px 0 0 0 #C9A44C;
+}
+
+#sidebar.collapsed {
+  width: 5rem;
+}
+#sidebar.collapsed .nav-label,
+#sidebar.collapsed #brandText {
+  display: none;
+}
+#mainWrap.collapsed {
+  margin-left: 5rem;
+}
+
+/* ---------- Stat cards ---------- */
+.stat-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(18,16,13,0.08);
+  border-radius: 0.5rem;
+  padding: 1.25rem 1.25rem 1.1rem;
+  box-shadow: 0 1px 3px rgba(18,16,13,0.06);
+  position: relative;
+  overflow: hidden;
+}
+.dark .stat-card {
+  background: #1A1611;
+  border-color: rgba(201,164,76,0.15);
+}
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #C9A44C, transparent);
+}
+.stat-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: rgba(18,16,13,0.55);
+  font-weight: 600;
+}
+.dark .stat-label {
+  color: rgba(239,231,210,0.55);
+}
+.stat-value {
+  font-family: 'Fraunces', serif;
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1.15;
+  margin-top: 0.35rem;
+  letter-spacing: -0.01em;
+}
+.stat-foot {
+  font-size: 0.72rem;
+  color: rgba(18,16,13,0.4);
+  margin-top: 0.15rem;
+}
+.dark .stat-foot {
+  color: rgba(239,231,210,0.4);
+}
+
+/* ---------- Chart / content cards ---------- */
+.chart-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(18,16,13,0.08);
+  border-radius: 0.5rem;
+  padding: 1.4rem;
+  box-shadow: 0 1px 3px rgba(18,16,13,0.06);
+}
+.dark .chart-card {
+  background: #1A1611;
+  border-color: rgba(201,164,76,0.15);
+}
+
+/* ---------- Table ---------- */
+.ledger-table th {
+  text-align: left;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: rgba(18,16,13,0.5);
+  padding: 0.85rem 1.1rem;
+  background: rgba(156,122,49,0.06);
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(18,16,13,0.08);
+}
+.dark .ledger-table th {
+  color: rgba(239,231,210,0.5);
+  background: rgba(201,164,76,0.06);
+  border-color: rgba(201,164,76,0.15);
+}
+.ledger-table td {
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid rgba(18,16,13,0.06);
+  vertical-align: middle;
+}
+.dark .ledger-table td {
+  border-color: rgba(201,164,76,0.1);
+}
+.ledger-table tbody tr {
+  transition: background 0.15s ease;
+}
+.ledger-table tbody tr:hover {
+  background: rgba(156,122,49,0.05);
+}
+.dark .ledger-table tbody tr:hover {
+  background: rgba(201,164,76,0.06);
+}
+.ledger-table tbody tr.topper-row {
+  background: rgba(201,164,76,0.12);
+}
+.dark .ledger-table tbody tr.topper-row {
+  background: rgba(201,164,76,0.1);
+}
+.ledger-table tbody tr.topper-row:hover {
+  background: rgba(201,164,76,0.18);
+}
+
+.grade-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.grade-A { background: rgba(47,133,112,0.16); color: #1C5347; }
+.dark .grade-A { color: #4FA48D; }
+.grade-B { background: rgba(201,164,76,0.18); color: #9C7A31; }
+.dark .grade-B { color: #DDCB9E; }
+.grade-C { background: rgba(201,164,76,0.1); color: #B78F3C; }
+.dark .grade-C { color: #C9A44C; }
+.grade-D { background: rgba(178,84,60,0.14); color: #9C4A34; }
+.dark .grade-D { color: #C76B4E; }
+.grade-F { background: rgba(178,84,60,0.2); color: #7A3527; }
+.dark .grade-F { color: #E08064; }
+
+.action-icon-btn {
+  padding: 0.4rem;
+  border-radius: 0.375rem;
+  color: rgba(18,16,13,0.45);
+  transition: all 0.15s ease;
+}
+.action-icon-btn:hover {
+  background: rgba(18,16,13,0.06);
+  color: rgba(18,16,13,0.9);
+}
+.dark .action-icon-btn {
+  color: rgba(239,231,210,0.45);
+}
+.dark .action-icon-btn:hover {
+  background: rgba(255,255,255,0.08);
+  color: #F8F4E9;
+}
+.action-icon-btn.danger:hover {
+  background: rgba(178,84,60,0.15);
+  color: #B2543C;
+}
+
+/* ---------- Form fields ---------- */
+.field-label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: rgba(18,16,13,0.6);
+  margin-bottom: 0.35rem;
+}
+.dark .field-label {
+  color: rgba(239,231,210,0.6);
+}
+.field-input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.375rem;
+  border: 1px solid rgba(18,16,13,0.15);
+  background: #FFFFFF;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.field-input:focus {
+  border-color: #C9A44C;
+  box-shadow: 0 0 0 3px rgba(201,164,76,0.25);
+}
+.dark .field-input {
+  background: #211B14;
+  border-color: rgba(201,164,76,0.2);
+  color: #F8F4E9;
+}
+.field-input.invalid {
+  border-color: #B2543C;
+}
+.field-error {
+  font-size: 0.72rem;
+  color: #B2543C;
+  margin-top: 0.25rem;
+  min-height: 1rem;
+}
+
+.filter-select {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.375rem;
+  border: 1px solid rgba(18,16,13,0.15);
+  background: #FFFFFF;
+  font-size: 0.8rem;
+  outline: none;
+  color: rgba(18,16,13,0.8);
+}
+.dark .filter-select {
+  background: #211B14;
+  border-color: rgba(201,164,76,0.2);
+  color: #EFE7D2;
+}
+
+/* ---------- Login screen ---------- */
+#loginScreen .field-input {
+  background: #1A1611;
+  border-color: rgba(201,164,76,0.22);
+  color: #F8F4E9;
+}
+#loginScreen .field-input::placeholder {
+  color: rgba(239,231,210,0.3);
+}
+#loginScreen .field-input:focus {
+  border-color: #C9A44C;
+  box-shadow: 0 0 0 3px rgba(201,164,76,0.2);
+}
+#loginScreen .field-input.invalid {
+  border-color: #B2543C;
+}
+
+/* ---------- Modal ---------- */
+#studentModal.flex, #deleteModal.flex { display: flex; }
+
+/* ---------- Toast ---------- */
+#toast.show {
+  display: block;
+  animation: toastIn 0.25s ease-out;
+}
+@keyframes toastIn {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* ---------- Tab panels ---------- */
+.tab-panel {
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(156,122,49,0.35); border-radius: 4px; }
+.dark ::-webkit-scrollbar-thumb { background: rgba(201,164,76,0.35); }
+
+/* ---------- Responsive tables ---------- */
+/* On phones, tables drop the header row and each row becomes a
+   stacked "card" of label/value pairs instead of forcing horizontal
+   scrolling. Labels come from each cell's data-label attribute. */
+@media (max-width: 640px) {
+  .ledger-table thead {
+    display: none;
+  }
+  .ledger-table,
+  .ledger-table tbody,
+  .ledger-table tr,
+  .ledger-table td {
+    display: block;
+    width: 100%;
+  }
+  .ledger-table tr {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(18,16,13,0.08);
+  }
+  .dark .ledger-table tr {
+    border-color: rgba(201,164,76,0.15);
+  }
+  .ledger-table tbody tr:last-child {
+    border-bottom: none;
+  }
+  .ledger-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.3rem 0;
+    border-bottom: none !important;
+    text-align: right;
+    white-space: normal;
+  }
+  .ledger-table td::before {
+    content: attr(data-label);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    color: rgba(18,16,13,0.45);
+    text-align: left;
+    padding-right: 0.75rem;
+    shrink: 0;
+  }
+  .dark .ledger-table td::before {
+    color: rgba(239,231,210,0.45);
+  }
+  .ledger-table td:last-child {
+    justify-content: flex-end;
+  }
+  .ledger-table td[colspan] {
+    display: block;
+    text-align: center;
+  }
+  .ledger-table td[colspan]::before {
+    content: none;
+  }
+}
+
+/* ---------- Small-phone stat cards ---------- */
+@media (max-width: 400px) {
+  .stat-card {
+    padding: 1rem 1rem 0.9rem;
+  }
+  .stat-value {
+    font-size: 1.7rem;
+  }
+}

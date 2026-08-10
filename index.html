@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Ledger — Student Management System</title>
+<meta name="description" content="TechTide Summer Internship 2026 — Weekend Project: Student Management System" />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Tailwind CSS (CDN, configured) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['"Fraunces"', 'serif'],
+          body: ['"Inter"', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        },
+        colors: {
+          ledger: {
+            50:  '#F8F4E9',
+            100: '#EFE7D2',
+            200: '#DDCB9E',
+            300: '#C9A44C',
+            400: '#B78F3C',
+            500: '#9C7A31',
+          },
+          ink: {
+            950: '#12100D',
+            900: '#1A1611',
+            850: '#211B14',
+            800: '#2A2219',
+            700: '#3A3025',
+            600: '#4E4232',
+          },
+          pine: {
+            900: '#0E2C27',
+            800: '#153F37',
+            700: '#1C5347',
+            600: '#256B5A',
+            500: '#2F8570',
+            400: '#4FA48D',
+          },
+          clay: {
+            600: '#9C4A34',
+            500: '#B2543C',
+            400: '#C76B4E',
+          },
+        },
+        boxShadow: {
+          'gold-sm': '0 1px 0 0 rgba(201,164,76,0.35)',
+          'card': '0 1px 3px rgba(18,16,13,0.08), 0 8px 24px -12px rgba(18,16,13,0.25)',
+        },
+        screens: {
+          xs: '420px',
+        },
+      },
+    },
+  };
+</script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+<link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="font-body bg-ledger-50 text-ink-900 dark:bg-ink-950 dark:text-ledger-100 transition-colors duration-300">
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen" class="min-h-screen flex items-center justify-center px-4 bg-ink-950 relative overflow-hidden">
+  <!-- ambient ledger-line texture -->
+  <div class="absolute inset-0 opacity-60" style="background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(201,164,76,0.05) 40px);"></div>
+  <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-pine-700/20 blur-3xl"></div>
+  <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-ledger-300/10 blur-3xl"></div>
+
+  <div class="relative w-full max-w-sm">
+    <div class="flex flex-col items-center mb-8">
+      <div class="w-12 h-12 rounded-sm bg-ledger-300 flex items-center justify-center shadow-gold-sm mb-4">
+        <span class="font-display font-bold text-ink-950 text-xl">L</span>
+      </div>
+      <h1 class="font-display text-2xl font-semibold text-ledger-50 tracking-tight">The Ledger</h1>
+      <p class="text-xs uppercase tracking-[0.18em] text-ledger-300/60 mt-1">Admin Sign In</p>
+    </div>
+
+    <form id="loginForm" novalidate class="bg-ink-900 border border-ledger-300/20 rounded-lg shadow-2xl p-5 sm:p-7 space-y-5">
+      <div>
+        <label class="field-label !text-ledger-300/70">Admin Email</label>
+        <input type="email" id="loginEmail" autocomplete="username" class="field-input" placeholder="admin@example.com" />
+      </div>
+      <div>
+        <label class="field-label !text-ledger-300/70">Password</label>
+        <div class="relative">
+          <input type="password" id="loginPassword" autocomplete="current-password" class="field-input pr-10" placeholder="••••••••" />
+          <button type="button" id="togglePasswordBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-ledger-300/50 hover:text-ledger-200 p-1">
+            <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <p id="loginError" class="text-xs text-clay-400 min-h-[1rem]"></p>
+      <button type="submit" class="w-full bg-pine-700 hover:bg-pine-600 text-ledger-50 py-2.5 rounded-md text-sm font-medium shadow-card transition-colors">
+        Sign In
+      </button>
+    </form>
+
+    <p class="text-center text-[11px] text-ledger-300/40 mt-6">TechTide Summer Internship 2026 — Weekend Project</p>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="appShell" class="hidden min-h-screen">
+<div class="flex min-h-screen">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside id="sidebar" class="fixed z-40 inset-y-0 left-0 w-64 bg-ink-950 text-ledger-100 flex flex-col border-r border-ledger-300/20 transition-all duration-300 ease-in-out -translate-x-full lg:translate-x-0">
+    <div class="h-20 flex items-center gap-3 px-6 border-b border-ledger-300/15 shrink-0">
+      <div class="w-9 h-9 rounded-sm bg-ledger-300 flex items-center justify-center shadow-gold-sm">
+        <span class="font-display font-bold text-ink-950 text-lg">L</span>
+      </div>
+      <div id="brandText" class="leading-tight overflow-hidden whitespace-nowrap">
+        <p class="font-display font-semibold text-lg tracking-tight text-ledger-50">The Ledger</p>
+        <p class="text-[11px] uppercase tracking-[0.18em] text-ledger-300/70">Student Registry</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
+      <p class="px-3 text-[10px] uppercase tracking-[0.2em] text-ledger-300/50 mb-2 nav-label">Overview</p>
+      <button data-tab="dashboard" class="nav-btn active-nav w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h4v8H3v-8Zm7-9h4v17h-4V4Zm7 5h4v12h-4V9Z"/></svg>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button data-tab="students" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M12.5 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm7.5 11v-1.2a3 3 0 0 0-2.2-2.9M15.5 5.2a3 3 0 0 1 0 5.6"/></svg>
+        <span class="nav-label">Student Records</span>
+      </button>
+      <button data-tab="subjects" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v14M6 4h13M4 19.5A2.5 2.5 0 0 0 6.5 22H19M8 8h6M8 12h6"/></svg>
+        <span class="nav-label">Subject-wise Marks</span>
+      </button>
+      <p class="px-3 text-[10px] uppercase tracking-[0.2em] text-ledger-300/50 mt-6 mb-2 nav-label">System</p>
+      <button id="exportBtn" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span class="nav-label">Export JSON</span>
+      </button>
+      <button id="darkModeBtnSidebar" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+        <span class="nav-label" id="darkModeLabel">Dark Mode</span>
+      </button>
+    </nav>
+
+    <div class="p-3 border-t border-ledger-300/15 shrink-0 space-y-2">
+      <div id="adminBadge" class="nav-label flex items-center gap-2.5 px-3 py-2 rounded-md bg-white/5">
+        <div class="w-7 h-7 rounded-full bg-ledger-300/20 border border-ledger-300/30 flex items-center justify-center shrink-0">
+          <span class="text-[11px] font-semibold text-ledger-200">A</span>
+        </div>
+        <div class="overflow-hidden">
+          <p class="text-xs font-medium text-ledger-100 truncate" id="adminEmailLabel">admin</p>
+          <p class="text-[10px] text-ledger-300/50">Administrator</p>
+        </div>
+      </div>
+      <button id="logoutBtn" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors hover:!bg-clay-500/15 hover:!text-clay-400">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m6 14 5-5-5-5m5 5H9"/></svg>
+        <span class="nav-label">Log Out</span>
+      </button>
+      <button id="collapseBtn" class="w-full flex items-center justify-center gap-2 text-ledger-300/60 hover:text-ledger-200 text-xs py-2 rounded-md hover:bg-white/5 transition-colors">
+        <svg id="collapseIcon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        <span class="nav-label">Collapse</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile overlay -->
+  <div id="mobileOverlay" class="fixed inset-0 bg-ink-950/60 z-30 hidden lg:hidden"></div>
+
+  <!-- ============ MAIN ============ -->
+  <div id="mainWrap" class="flex-1 flex flex-col min-w-0 lg:ml-64 transition-all duration-300">
+
+    <!-- Topbar -->
+    <header class="sticky top-0 z-20 bg-ledger-50/90 dark:bg-ink-950/90 backdrop-blur border-b border-ink-900/10 dark:border-ledger-300/15">
+      <div class="min-h-16 sm:h-20 px-3 sm:px-8 py-2.5 sm:py-0 flex items-center justify-between gap-2 sm:gap-4">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button id="menuBtn" class="lg:hidden p-2 rounded-md hover:bg-ink-900/5 dark:hover:bg-white/5 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="font-display text-lg sm:text-2xl font-semibold tracking-tight text-ink-950 dark:text-ledger-50 truncate">Dashboard</h1>
+            <p class="text-[11px] sm:text-xs text-ink-700/70 dark:text-ledger-300/60 mt-0.5 truncate" id="pageSubtitle">Weekend Project — TechTide Summer Internship 2026</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <button id="mobileSearchBtn" class="sm:hidden p-2 rounded-md border border-ink-900/10 dark:border-ledger-300/20 hover:bg-ink-900/5 dark:hover:bg-white/5" title="Search">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z"/></svg>
+          </button>
+          <div class="hidden sm:flex items-center relative">
+            <svg class="w-4 h-4 absolute left-3 text-ink-700/50 dark:text-ledger-300/50" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z"/></svg>
+            <input id="searchInput" type="text" placeholder="Search by name…" class="pl-9 pr-3 py-2 w-40 md:w-56 rounded-md text-sm bg-white dark:bg-ink-900 border border-ink-900/10 dark:border-ledger-300/20 focus:outline-none focus:ring-2 focus:ring-ledger-300/60 placeholder:text-ink-700/40 dark:placeholder:text-ledger-300/40" />
+          </div>
+          <button id="darkModeBtnTop" class="p-2 sm:p-2.5 rounded-md border border-ink-900/10 dark:border-ledger-300/20 hover:bg-ink-900/5 dark:hover:bg-white/5 transition-colors" title="Toggle dark mode">
+            <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg>
+            <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+          </button>
+          <button id="addStudentBtn" class="flex items-center gap-2 bg-pine-700 hover:bg-pine-600 text-ledger-50 px-3 sm:px-4 py-2 sm:py-2.5 rounded-md text-sm font-medium shadow-card transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
+            <span class="hidden sm:inline">Add Student</span>
+          </button>
+          <button id="logoutBtnTop" class="p-2 sm:p-2.5 rounded-md border border-ink-900/10 dark:border-ledger-300/20 hover:bg-clay-500/10 hover:text-clay-500 transition-colors" title="Log out">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m6 14 5-5-5-5m5 5H9"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile search bar (toggled by mobileSearchBtn) -->
+      <div id="mobileSearchBar" class="hidden sm:hidden px-3 pb-3">
+        <div class="flex items-center relative">
+          <svg class="w-4 h-4 absolute left-3 text-ink-700/50 dark:text-ledger-300/50" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z"/></svg>
+          <input id="searchInputMobile" type="text" placeholder="Search by name…" class="pl-9 pr-3 py-2 w-full rounded-md text-sm bg-white dark:bg-ink-900 border border-ink-900/10 dark:border-ledger-300/20 focus:outline-none focus:ring-2 focus:ring-ledger-300/60 placeholder:text-ink-700/40 dark:placeholder:text-ledger-300/40" />
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-3 sm:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8">
+
+      <!-- ============ DASHBOARD TAB ============ -->
+      <section id="tab-dashboard" class="tab-panel space-y-6 sm:space-y-8">
+
+        <!-- Stat cards -->
+        <div class="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div class="stat-card">
+            <div class="flex items-start justify-between">
+              <p class="stat-label">Total Students</p>
+              <svg class="w-4 h-4 text-ledger-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-1.5a3.5 3.5 0 0 0-3.5-3.5h-1M9 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 0a5 5 0 0 0-5 5v3h10v-3a5 5 0 0 0-5-5Zm6-3.5a3 3 0 1 1 0-6"/></svg>
+            </div>
+            <p class="stat-value" id="statTotal">0</p>
+            <p class="stat-foot">Registered in the ledger</p>
+          </div>
+          <div class="stat-card">
+            <div class="flex items-start justify-between">
+              <p class="stat-label">Average Marks</p>
+              <svg class="w-4 h-4 text-ledger-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-5 3 3 5-7"/></svg>
+            </div>
+            <p class="stat-value" id="statAvg">0</p>
+            <p class="stat-foot">Class-wide performance</p>
+          </div>
+          <div class="stat-card">
+            <div class="flex items-start justify-between">
+              <p class="stat-label">Highest Marks</p>
+              <svg class="w-4 h-4 text-pine-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2 9 8l-6 .9 4.5 4.2L6.3 19 12 15.9 17.7 19l-1.2-5.9L21 8.9 15 8l-3-6Z"/></svg>
+            </div>
+            <p class="stat-value" id="statHigh">0</p>
+            <p class="stat-foot" id="statHighName">—</p>
+          </div>
+          <div class="stat-card">
+            <div class="flex items-start justify-between">
+              <p class="stat-label">Lowest Marks</p>
+              <svg class="w-4 h-4 text-clay-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22 9 8l-6-.9 4.5-4.2L6.3 1 12 4.1 17.7 1l-1.2 5.9L21 7.1 15 8l-3 14Z"/></svg>
+            </div>
+            <p class="stat-value" id="statLow">0</p>
+            <p class="stat-foot" id="statLowName">—</p>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-5">
+          <div class="chart-card lg:col-span-3">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-display text-lg font-semibold">Grade Distribution</h3>
+                <p class="text-xs text-ink-700/60 dark:text-ledger-300/60">How the class breaks down by letter grade</p>
+              </div>
+            </div>
+            <div class="h-52 sm:h-64"><canvas id="gradeChart"></canvas></div>
+          </div>
+          <div class="chart-card lg:col-span-2">
+            <div class="mb-4">
+              <h3 class="font-display text-lg font-semibold">By Department</h3>
+              <p class="text-xs text-ink-700/60 dark:text-ledger-300/60">Enrollment share</p>
+            </div>
+            <div class="h-52 sm:h-64"><canvas id="deptChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="mb-4">
+            <h3 class="font-display text-lg font-semibold">Subject-wise Class Average</h3>
+            <p class="text-xs text-ink-700/60 dark:text-ledger-300/60">Average score per subject across all students</p>
+          </div>
+          <div class="h-52 sm:h-64"><canvas id="subjectChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ============ STUDENTS TAB ============ -->
+      <section id="tab-students" class="tab-panel hidden space-y-5">
+        <div class="chart-card !p-0 overflow-hidden">
+          <div class="flex flex-col md:flex-row md:items-center gap-3 justify-between p-5 border-b border-ink-900/10 dark:border-ledger-300/15">
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="deptFilter" class="filter-select">
+                <option value="all">All Departments</option>
+              </select>
+              <select id="sortMarks" class="filter-select">
+                <option value="none">Sort: Default</option>
+                <option value="asc">Marks: Low to High</option>
+                <option value="desc">Marks: High to Low</option>
+              </select>
+              <span class="text-xs text-ink-700/50 dark:text-ledger-300/50 font-mono" id="recordCount">0 records</span>
+            </div>
+            <div class="text-xs text-ledger-300 flex items-center gap-1.5 font-medium">
+              <span class="w-2.5 h-2.5 rounded-sm bg-ledger-300 inline-block"></span> Topper highlighted
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm ledger-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Roll No.</th>
+                  <th>Department</th>
+                  <th>Semester</th>
+                  <th>Email</th>
+                  <th class="text-right">Marks</th>
+                  <th class="text-center">Grade</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTableBody"></tbody>
+            </table>
+            <div id="emptyState" class="hidden text-center py-16 px-4">
+              <p class="font-display text-lg text-ink-700/60 dark:text-ledger-300/50">No students found</p>
+              <p class="text-xs text-ink-700/40 dark:text-ledger-300/35 mt-1">Try adjusting your search or filters</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SUBJECT-WISE TAB ============ -->
+      <section id="tab-subjects" class="tab-panel hidden space-y-5">
+        <div class="chart-card">
+          <div class="mb-4">
+            <h3 class="font-display text-lg font-semibold">Subject Averages</h3>
+            <p class="text-xs text-ink-700/60 dark:text-ledger-300/60">Comparative performance across the four core subjects</p>
+          </div>
+          <div class="h-52 sm:h-64"><canvas id="subjectChart2"></canvas></div>
+        </div>
+        <div class="chart-card !p-0 overflow-hidden">
+          <div class="p-5 border-b border-ink-900/10 dark:border-ledger-300/15">
+            <h3 class="font-display text-lg font-semibold">Subject-wise Marks Sheet</h3>
+            <p class="text-xs text-ink-700/60 dark:text-ledger-300/60">Per-subject scores feed the overall average shown in Student Records</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm ledger-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Roll No.</th>
+                  <th class="text-right">Programming</th>
+                  <th class="text-right">Database</th>
+                  <th class="text-right">Networks</th>
+                  <th class="text-right">Communication</th>
+                  <th class="text-right">Average</th>
+                </tr>
+              </thead>
+              <tbody id="subjectsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-ink-900/10 dark:border-ledger-300/15 px-4 sm:px-8 py-6">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-700/50 dark:text-ledger-300/40">
+        <p>&copy; 2026 The Ledger — Student Management System. Built for TechTide Summer Internship.</p>
+        <p class="font-mono">Data persists locally in your browser</p>
+      </div>
+    </footer>
+  </div>
+</div>
+</div><!-- /#appShell -->
+
+<!-- ============ ADD/EDIT STUDENT MODAL ============ -->
+<div id="studentModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-ink-950/60 backdrop-blur-sm" id="modalOverlay"></div>
+  <div class="relative bg-ledger-50 dark:bg-ink-900 w-full max-w-2xl rounded-lg shadow-2xl border border-ledger-300/20 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-ink-900/10 dark:border-ledger-300/15 sticky top-0 bg-ledger-50 dark:bg-ink-900">
+      <h3 id="modalTitle" class="font-display text-lg sm:text-xl font-semibold">Add Student</h3>
+      <button id="closeModalBtn" class="p-1.5 rounded-md hover:bg-ink-900/5 dark:hover:bg-white/5">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <form id="studentForm" class="p-4 sm:p-6 space-y-4 sm:space-y-5" novalidate>
+      <input type="hidden" id="studentId" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="field-label">Full Name</label>
+          <input type="text" id="fullName" class="field-input" placeholder="e.g. Ayesha Khan" />
+          <p class="field-error" data-error="fullName"></p>
+        </div>
+        <div>
+          <label class="field-label">Roll Number</label>
+          <input type="text" id="rollNumber" class="field-input" placeholder="e.g. FA23-BSSE-042" />
+          <p class="field-error" data-error="rollNumber"></p>
+        </div>
+        <div>
+          <label class="field-label">Department</label>
+          <select id="department" class="field-input">
+            <option value="">Select department</option>
+            <option>Software Engineering</option>
+            <option>Computer Science</option>
+            <option>Artificial Intelligence</option>
+            <option>Data Science</option>
+            <option>Cyber Security</option>
+          </select>
+          <p class="field-error" data-error="department"></p>
+        </div>
+        <div>
+          <label class="field-label">Semester</label>
+          <select id="semester" class="field-input">
+            <option value="">Select semester</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option><option>8</option>
+          </select>
+          <p class="field-error" data-error="semester"></p>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="field-label">Email</label>
+          <input type="email" id="email" class="field-input" placeholder="e.g. student@lgu.edu.pk" />
+          <p class="field-error" data-error="email"></p>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-ink-900/10 dark:border-ledger-300/15">
+        <p class="field-label mb-3">Subject-wise Marks <span class="text-ink-700/40 dark:text-ledger-300/40 font-normal normal-case">(out of 100 each — overall marks auto-calculated)</span></p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="field-label !text-[11px]">Programming</label>
+            <input type="number" min="0" max="100" id="subProgramming" class="field-input subject-input" placeholder="0" />
+          </div>
+          <div>
+            <label class="field-label !text-[11px]">Database</label>
+            <input type="number" min="0" max="100" id="subDatabase" class="field-input subject-input" placeholder="0" />
+          </div>
+          <div>
+            <label class="field-label !text-[11px]">Networks</label>
+            <input type="number" min="0" max="100" id="subNetworks" class="field-input subject-input" placeholder="0" />
+          </div>
+          <div>
+            <label class="field-label !text-[11px]">Communication</label>
+            <input type="number" min="0" max="100" id="subCommunication" class="field-input subject-input" placeholder="0" />
+          </div>
+        </div>
+        <p class="field-error" data-error="subjects"></p>
+      </div>
+
+      <div class="flex items-center justify-between bg-ink-900/5 dark:bg-white/5 rounded-md px-4 py-3">
+        <div>
+          <p class="field-label !mb-0">Overall Marks (auto-calculated)</p>
+          <p class="text-[11px] text-ink-700/50 dark:text-ledger-300/45">Average of the four subject scores</p>
+        </div>
+        <div class="text-right">
+          <p class="font-display text-2xl font-semibold" id="computedMarks">0.0</p>
+          <p class="text-xs font-mono" id="computedGrade">—</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button type="button" id="cancelFormBtn" class="px-4 py-2.5 rounded-md text-sm font-medium border border-ink-900/15 dark:border-ledger-300/20 hover:bg-ink-900/5 dark:hover:bg-white/5 transition-colors">Cancel</button>
+        <button type="submit" class="px-5 py-2.5 rounded-md text-sm font-medium bg-pine-700 hover:bg-pine-600 text-ledger-50 shadow-card transition-colors" id="submitBtnText">Add Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ DELETE CONFIRM MODAL ============ -->
+<div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-ink-950/60 backdrop-blur-sm" id="deleteOverlay"></div>
+  <div class="relative bg-ledger-50 dark:bg-ink-900 w-full max-w-sm rounded-lg shadow-2xl border border-clay-500/30 p-6">
+    <div class="w-10 h-10 rounded-full bg-clay-500/15 flex items-center justify-center mb-4">
+      <svg class="w-5 h-5 text-clay-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+    </div>
+    <h3 class="font-display text-lg font-semibold mb-1">Remove student record?</h3>
+    <p class="text-sm text-ink-700/70 dark:text-ledger-300/60 mb-5">This will permanently delete <span id="deleteStudentName" class="font-medium text-ink-900 dark:text-ledger-100">this student</span> from the ledger. This action cannot be undone.</p>
+    <div class="flex justify-end gap-3">
+      <button id="cancelDeleteBtn" class="px-4 py-2.5 rounded-md text-sm font-medium border border-ink-900/15 dark:border-ledger-300/20 hover:bg-ink-900/5 dark:hover:bg-white/5 transition-colors">Cancel</button>
+      <button id="confirmDeleteBtn" class="px-4 py-2.5 rounded-md text-sm font-medium bg-clay-500 hover:bg-clay-600 text-ledger-50 transition-colors">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-6 right-6 z-[60] hidden">
+  <div class="flex items-center gap-3 bg-ink-950 text-ledger-50 px-4 py-3 rounded-md shadow-2xl border border-ledger-300/20 text-sm">
+    <span id="toastIcon" class="w-2 h-2 rounded-full bg-pine-500 shrink-0"></span>
+    <span id="toastMsg">Saved</span>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
